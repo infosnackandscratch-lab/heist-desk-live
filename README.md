@@ -1,4 +1,4 @@
 # heist-desk-live
 
-Paper EU + Bets desks, updating live. The memecoin (main) desk was removed 2026-12-06.
+Paper EU + Bets desks, updating live: `index.html` (overview), `eu.html`, `bets.html`. The memecoin (main) desk was removed 2026-12-06.
 Open the private link with the #token fragment (the token is never sent to GitHub).
