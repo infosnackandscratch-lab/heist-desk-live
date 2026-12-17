@@ -119,7 +119,7 @@ ul.li{margin:3px 0 8px;padding-left:16px;font:11px/1.5 var(--mono);color:var(--i
 </style></head><body><div class="sweep"></div><div class="wrap">
 <header class="top">
   <div class="brand"><div class="logo">H</div><div><h1>HEIST DESK <em>// LIVE</em></h1><div class="sub">overview · EU desk + bets desk · paper · EUR · amsterdam time</div></div></div>
-  <nav class="nav"><a class="on" href="./" data-nav="./">OVERVIEW</a><a href="./eu.html" data-nav="./eu.html">EU DESK</a><a href="./bets.html" data-nav="./bets.html">BETS DESK</a></nav>
+  <nav class="nav"><a class="on" href="./" data-nav="./">OVERVIEW</a><a href="./eu.html" data-nav="./eu.html">EU DESK</a><a href="./bets.html" data-nav="./bets.html">BETS DESK</a><a href="./eu-real.html" data-nav="./eu-real.html">EU REAL MONEY</a></nav>
   <div class="sts"><span class="hb" id="hb"><svg viewBox="0 0 60 20"><path d="M0 10h13l3-8 5 16 4-8h8l3-4 3 4h21"/></svg></span><span class="ldot" id="ld"></span><div><b id="lt">CONNECTING…</b><br><span id="clk">--:--:-- AMS</span></div></div>
 </header>
 <div class="note">PAPER ONLY — no wallets, no keys, no real orders. Combined P&amp;L counts the 6 paper bots; pm-maker is record-only and excluded.</div>
@@ -130,6 +130,8 @@ ul.li{margin:3px 0 8px;padding-left:16px;font:11px/1.5 var(--mono);color:var(--i
 </section>
 
 <section class="two" id="desks"></section>
+
+<section class="pn" id="eureal"></section>
 
 <section class="pn"><div class="ph"><span><i>▌</i> EQUITY CURVES · CUMULATIVE NET P&amp;L</span><span class="r">hover to inspect · tap legend to toggle</span></div><div id="ch"></div></section>
 
@@ -312,7 +314,7 @@ function Loop(render,feeds,names){let dirty=true;
 function bump(){const h=$("hb");if(h){h.classList.remove("bump");void h.offsetWidth;h.classList.add("bump")}}
 
 const feeds=[];let mark=()=>{};
-const fEU=Feed("eu",()=>{mark();bump()}),fBT=Feed("bets",()=>{mark();bump()});feeds.push(fEU,fBT);
+const fEU=Feed("eu",()=>{mark();bump()}),fBT=Feed("bets",()=>{mark();bump()}),fER=Feed("eureal",()=>{mark();bump()});feeds.push(fEU,fBT);
 mark=Loop(render,()=>feeds,["EU","BETS"]);
 const odo=Odo($("eq")),chart=new Chart($("ch"),{h:260,fmt:eur,base:0});
 const seen=new Set();let first=true;
@@ -351,6 +353,12 @@ function render(){
     ${spark(ser,key==="eu"?"#5ee7ff":"#fbbf24",0)}</div>`;
   const euExtra=bank?`<div><div class="k">Bank</div><div class="v ${bank.balance<bank.start?"neg":"pos"}">${e2(bank.balance)}</div><div class="bar"><i style="width:${Math.max(1,Math.min(100,bankPct))}%"></i></div></div>`:"";
   setHTML("desks",dcard("eu","EU DESK","./eu.html",se,U.eu,euExtra)+dcard("bets","BETS DESK","./bets.html",sb,U.bt,""));
+  const R=fER.data;
+  if(!R)setHTML("eureal",'<div class="ph"><span><i>▌</i> EU REAL MONEY</span><a class="tag eu" href="./eu-real.html" data-nav="./eu-real.html">OPEN →</a></div><div class="X">waiting for EU REAL MONEY feed…</div>');
+  else{const rp=A(R.equity).map(p=>[p[0],p[1]]);
+    setHTML("eureal",'<div class="ph"><span><i>▌</i> EU REAL MONEY · LIMITLESS 5-MIN · €5/TRADE SIM</span><a class="tag eu" href="./eu-real.html" data-nav="./eu-real.html">OPEN →</a></div>'+
+    '<div class="kpis"><div><div class="k">Bank (start '+e2(R.start_eur)+')</div><div class="v mid '+(R.bank_eur<R.start_eur?"neg":"pos")+'">'+e2(R.bank_eur)+'</div></div><div><div class="k">Net P&amp;L</div><div class="v mid '+cls(R.net_eur)+'">'+eur(R.net_eur)+'</div></div><div><div class="k">Trades</div><div class="v">'+(R.trades??0)+'</div></div><div><div class="k">Win rate</div><div class="v">'+(R.wr==null?"—":R.wr+"%")+'</div></div><div><div class="k">Missed fills</div><div class="v">'+(R.missed??0)+'</div></div><div><div class="k">Open</div><div class="v O">'+(R.open??0)+'</div></div></div>'+
+    spark(rp,"#5ee7ff",R.start_eur||100)+'<div class="exp">variant '+esc(R.variant||"—")+' · USDC bank $'+(num(R.bank_usd)==null?"—":(+R.bank_usd).toFixed(2))+' · real-money simulation, no wallet, no orders</div>')}
   wireNav();
   chart.set([{id:"all",name:"COMBINED",color:"#ffffff",bold:true,area:true,pts:U.all},{id:"eu",name:"EU DESK",color:"#5ee7ff",pts:U.eu},{id:"bt",name:"BETS DESK",color:"#fbbf24",pts:U.bt}],0);
   const find=id=>{let b=A(eu&&eu.bots).find(x=>x.id===id);if(b)return [b,"eu"];b=A(bt&&bt.bots).find(x=>x.id===id);return [b,"bets"]};
