@@ -118,7 +118,7 @@ ul.li{margin:3px 0 8px;padding-left:16px;font:11px/1.5 var(--mono);color:var(--i
 
 </style></head><body><div class="sweep"></div><div class="wrap">
 <header class="top">
-  <div class="brand"><div class="logo">EU</div><div><h1>EU REAL MONEY <em>// LIVE</em></h1><div class="sub">real-money simulation · limitless 5-min · €5/trade · EUR + USDC · amsterdam time</div></div></div>
+  <div class="brand"><div class="logo">EU</div><div><h1>EU REAL MONEY <em>// LIVE</em></h1><div class="sub">real-money simulation · limitless 5-min · 10% of bank/trade · EUR + USDC · amsterdam time</div></div></div>
   <nav class="nav"><a href="./" data-nav="./">OVERVIEW</a><a href="./eu.html" data-nav="./eu.html">EU DESK</a><a href="./bets.html" data-nav="./bets.html">BETS DESK</a><a class="on" href="./eu-real.html" data-nav="./eu-real.html">EU REAL MONEY</a></nav>
   <div class="sts"><span class="hb" id="hb"><svg viewBox="0 0 60 20"><path d="M0 10h13l3-8 5 16 4-8h8l3-4 3 4h21"/></svg></span><span class="ldot" id="ld"></span><div><b id="lt">CONNECTING…</b><br><span id="clk">--:--:-- AMS</span></div></div>
 </header>
@@ -317,11 +317,11 @@ const rhead='<tr><th>TIME</th><th>SIDE</th><th class="n">FILL</th><th class="n">
 function render(){
   const d=fR.data;if(!d)return;
   const st=d.start_eur||100,B=d.backfill||{};
-  $("note").textContent="REAL-MONEY SIMULATION — treated as real money as a test, no wallet, no keys, no real orders. Mirrors every live limitless5 entry (same signal, same moment) at €5 flat from a €100 start ("+usd(d.start_usd)+" USDC at "+(+d.fx).toFixed(4)+" USD/EUR). Fill = real Limitless book ~1.5 s after the signal, walking the levels up to the "+(d.cap!=null?(100*d.cap).toFixed(0)+"c":"")+" cap, +0.5c slippage, Limitless taker fee 5%×(1−p) in USDC; partial fills kept. Cash is locked until the market officially resolves.";
+  $("note").textContent="REAL-MONEY SIMULATION — treated as real money as a test, no wallet, no keys, no real orders. Mirrors every live limitless5 entry (same signal, same moment), stake sized like the limitless5 edge (10% of its own bank) from a €100 start ("+usd(d.start_usd)+" USDC at "+(+d.fx).toFixed(4)+" USD/EUR). Fill = real Limitless book ~1.5 s after the signal, walking the levels up to the "+(d.cap!=null?(100*d.cap).toFixed(0)+"c":"")+" cap, +0.5c slippage, Limitless taker fee 5%×(1−p) in USDC; partial fills kept. Cash is locked until the market officially resolves.";
   $("tsub").textContent=(d.wins||0)+"W / "+((d.trades||0)-(d.wins||0))+"L · cash "+e2(d.cash_eur)+" · locked "+e2(d.locked_eur)+" · gen "+esc(d.gen||"");
   const kp=(k,v,c,big)=>'<div><div class="k">'+k+'</div><div class="v '+(big?"mid ":"")+(c||"")+'">'+v+'</div></div>';
   setHTML("kpis",kp("Balance",e2(d.bank_eur)+' <span class="mut" style="font-size:12px">'+usd(d.bank_usd)+'</span>',d.bank_eur<st?"neg":"pos",1)+kp("Net P&amp;L",eur(d.net_eur),cls(d.net_eur),1)+kp("Settled / win rate",(d.trades||0)+" / "+(d.wr==null?"—":d.wr+"%"))+kp("Missed fills",d.missed??0)+kp("Avg fill vs paper",px(d.avg_fill)+" / "+px(d.avg_paper))+kp("Open (locked)",e2(d.locked_eur)+" ("+(d.open||0)+")","O"));
-  $("rule").textContent="ACTIVE VARIANT: "+(d.variant||"—")+" · flat €"+STAKE(d)+" per trade · start "+hm(d.start_ts)+" AMS · partial fills "+(d.partial??0)+" · skipped (no cash) "+(d.skipped_cash??0)+" · fees paid "+e2(d.fees_eur);
+  $("rule").textContent="ACTIVE VARIANT: "+(d.variant||"—")+" · stake €"+STAKE(d)+" per trade (10% of bank, same as limitless5) · start "+hm(d.start_ts)+" AMS · partial fills "+(d.partial??0)+" · skipped (no cash) "+(d.skipped_cash??0)+" · fees paid "+e2(d.fees_eur);
   const pts=A(d.equity).map(p=>[p[0],p[1]]);
   chart.set([{id:"bank",name:"EU REAL MONEY BANK (€, start "+e2(st)+")",color:"#ffffff",bold:true,area:true,pts:pts}],st);
   const op=A(d.open_positions);
@@ -342,7 +342,7 @@ function render(){
   setHTML("wl",'<table><tr><th>RESULT</th><th class="n">COUNT</th><th class="n">SHARE</th></tr><tr><td class="W">WIN</td><td class="n">'+W+'</td><td class="n">'+(d.trades?(100*W/d.trades).toFixed(1)+"%":"—")+'</td></tr><tr><td class="L">LOSS</td><td class="n">'+Lo+'</td><td class="n">'+(d.trades?(100*Lo/d.trades).toFixed(1)+"%":"—")+'</td></tr><tr><td class="X">MISSED FILL</td><td class="n">'+(d.missed??0)+'</td><td class="n">—</td></tr></table>');
   const net=num(d.net_eur)||0;
   setHTML("attr",'<div class="at"><div>EU REAL</div><div class="bar '+(net>=0?"good":"")+'"><i style="width:'+(net===0?1:100)+'%"></i></div><div class="n '+cls(net)+'">'+eur(net)+'</div></div>');
-  setHTML("bk",'<div class="bkh">SIMULATION RULES (REAL-MONEY PROCESS)</div><ul class="li"><li>Same entry as the live paper limitless5 bot, active variant '+esc(d.variant||"—")+'.</li><li>Flat €5 per trade; only cash on hand can be staked (5% fee reserve).</li><li>Order hits the book ~1.5 s after the signal; walks real book levels ≤ cap; +0.5c slippage; partial fills kept.</li><li>Fee: Limitless new-venue taker fee 5% × (1 − price) of USDC value, paid in USDC.</li><li>Winnings credited only when Limitless officially resolves the market (same moment as the paper settle).</li></ul>');
+  setHTML("bk",'<div class="bkh">SIMULATION RULES (REAL-MONEY PROCESS)</div><ul class="li"><li>Same entry as the live paper limitless5 bot, active variant '+esc(d.variant||"—")+'.</li><li>Stake sized like the live limitless5 edge: 10% of its own bank per trade; only cash on hand can be staked (5% fee reserve).</li><li>Order hits the book ~1.5 s after the signal; walks real book levels ≤ cap; +0.5c slippage; partial fills kept.</li><li>Fee: Limitless new-venue taker fee 5% × (1 − price) of USDC value, paid in USDC.</li><li>Winnings credited only when Limitless officially resolves the market (same moment as the paper settle).</li></ul>');
   setHTML("rec",rhead+(A(d.recent).map(rrow).join("")||'<tr><td colspan="8" class="X">no trades yet since start '+hm(d.start_ts)+'</td></tr>'));
 }
 const STAKE=d=>d.stake_eur??5;
