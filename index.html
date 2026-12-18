@@ -356,7 +356,7 @@ function render(){
   const R=fER.data;
   if(!R)setHTML("eureal",'<div class="ph"><span><i>▌</i> EU REAL MONEY</span><a class="tag eu" href="./eu-real.html" data-nav="./eu-real.html">OPEN →</a></div><div class="X">waiting for EU REAL MONEY feed…</div>');
   else{const rp=A(R.equity).map(p=>[p[0],p[1]]);
-    setHTML("eureal",'<div class="ph"><span><i>▌</i> EU REAL MONEY · LIMITLESS 5-MIN · €5/TRADE SIM</span><a class="tag eu" href="./eu-real.html" data-nav="./eu-real.html">OPEN →</a></div>'+
+    setHTML("eureal",'<div class="ph"><span><i>▌</i> EU REAL MONEY · LIMITLESS 5-MIN · 10% OF BANK SIM</span><a class="tag eu" href="./eu-real.html" data-nav="./eu-real.html">OPEN →</a></div>'+
     '<div class="kpis"><div><div class="k">Bank (start '+e2(R.start_eur)+')</div><div class="v mid '+(R.bank_eur<R.start_eur?"neg":"pos")+'">'+e2(R.bank_eur)+'</div></div><div><div class="k">Net P&amp;L</div><div class="v mid '+cls(R.net_eur)+'">'+eur(R.net_eur)+'</div></div><div><div class="k">Trades</div><div class="v">'+(R.trades??0)+'</div></div><div><div class="k">Win rate</div><div class="v">'+(R.wr==null?"—":R.wr+"%")+'</div></div><div><div class="k">Missed fills</div><div class="v">'+(R.missed??0)+'</div></div><div><div class="k">Open</div><div class="v O">'+(R.open??0)+'</div></div></div>'+
     spark(rp,"#5ee7ff",R.start_eur||100)+'<div class="exp">variant '+esc(R.variant||"—")+' · USDC bank $'+(num(R.bank_usd)==null?"—":(+R.bank_usd).toFixed(2))+' · real-money simulation, no wallet, no orders</div>')}
   wireNav();
