@@ -300,7 +300,7 @@ function render(d){
   function stream(){
     try{if(es)es.close();es=new EventSource(url);
       es.addEventListener("put",e=>{try{const m=JSON.parse(e.data);setPath(m.path,m.data);render(data)}catch(_){}});
-      es.addEventListener("patch",e=>{try{const m=JSON.parse(e.data),b=(m.path||"/").replace(//$/,"");for(const k in (m.data||{}))setPath(b+"/"+k,m.data[k]);render(data)}catch(_){}});
+      es.addEventListener("patch",e=>{try{const m=JSON.parse(e.data),b=(m.path||"/").replace(/\/$/,"");for(const k in (m.data||{}))setPath(b+"/"+k,m.data[k]);render(data)}catch(_){}});
       es.onerror=()=>{try{es.close()}catch(_){}setTimeout(stream,3000)};
     }catch(_){setTimeout(stream,3000)}
   }
